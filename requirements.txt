@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+aiokafka
+pydantic
+pytest
+pytest-asyncio
+papermill
+nbformat
+nbclient
+kafka-python
