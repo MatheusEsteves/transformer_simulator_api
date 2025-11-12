@@ -23,16 +23,18 @@ class KafkaForwarder:
         self._running = True
         try:
             async for msg in self._consumer:
-                value = msg.value
-                print (f"Message : {value}")
-                if not isinstance(value, dict):
-                    continue
-                if ("step" not in value) or ("loss" not in value) or ("attention_weights" not in value):
-                    continue
                 try:
-                    await on_message(value)
-                except Exception:
-                    continue
+                    print(f"Mensagem recebida do Kafka: {msg.value}")
+
+                    payload = {
+                        "step": msg.value.get("STEP") or msg.value.get("step"),
+                        "loss": msg.value.get("LOSS") or msg.value.get("loss"),
+                        "attention_weights": msg.value.get("ATTENTION_WEIGHTS") or msg.value.get("attention_weights")
+                    }
+
+                    await on_message(payload)
+                except Exception as e:
+                    print(f"Erro processando mensagem Kafka: {e}")
         finally:
             await self._consumer.stop()
 
